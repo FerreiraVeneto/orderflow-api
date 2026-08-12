@@ -27,7 +27,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 88
-src = ["config", "core", "tests"]
+src = ["."]
 
 [tool.ruff.lint]
 select = ["B", "DJ", "E", "F", "I", "UP"]
