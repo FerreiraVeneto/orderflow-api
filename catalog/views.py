@@ -43,3 +43,30 @@ class CategoryViewSet(viewsets.ModelViewSet):
 class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.select_related("category")
     serializer_class = ProductSerializer
+
+    @extend_schema(
+        responses={
+            status.HTTP_204_NO_CONTENT: None,
+            status.HTTP_409_CONFLICT: inline_serializer(
+                name="ProductDeleteConflict",
+                fields={"detail": serializers.CharField()},
+            ),
+        }
+    )
+    def destroy(
+        self,
+        request: Request,
+        *args: object,
+        **kwargs: object,
+    ) -> Response:
+        product = self.get_object()
+
+        try:
+            self.perform_destroy(product)
+        except ProtectedError:
+            return Response(
+                {"detail": "Product cannot be deleted while it has inventory."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(status=status.HTTP_204_NO_CONTENT)

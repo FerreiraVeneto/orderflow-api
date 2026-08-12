@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "core",
     "catalog.apps.CatalogConfig",
+    "inventory.apps.InventoryConfig",
 ]
 
 MIDDLEWARE = [

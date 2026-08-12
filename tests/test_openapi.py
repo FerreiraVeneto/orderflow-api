@@ -20,3 +20,6 @@ def test_openapi_schema_can_be_generated(api_client: APIClient) -> None:
     assert "409" in paths["/api/categories/{id}/"]["delete"]["responses"]
     assert {"get", "post"} <= paths["/api/products/"].keys()
     assert {"get", "put", "patch", "delete"} <= paths["/api/products/{id}/"].keys()
+    assert "409" in paths["/api/products/{id}/"]["delete"]["responses"]
+    assert "get" in paths["/api/products/{product_id}/inventory/"]
+    assert "post" in paths["/api/products/{product_id}/inventory/adjust/"]
