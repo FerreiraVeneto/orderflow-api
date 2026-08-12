@@ -1,3 +1,4 @@
+import inspect
 from unittest.mock import patch
 
 import pytest
@@ -6,6 +7,7 @@ from rest_framework.test import APIClient
 
 from catalog.models import Product
 from inventory.models import Inventory, StockAdjustment
+from inventory.views import StockAdjustmentView
 
 
 @pytest.mark.django_db
@@ -217,3 +219,14 @@ def test_missing_inventory_returns_not_found(
     response = api_client.get(f"/api/products/{inventory_product.id}/inventory/")
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+def test_adjustment_locks_inventory_before_calculating_quantity() -> None:
+    source = inspect.getsource(StockAdjustmentView.post)
+
+    atomic_position = source.index("transaction.atomic()")
+    lock_position = source.index("select_for_update()")
+    quantity_calculation_position = source.index("updated_quantity =")
+
+    assert atomic_position < lock_position < quantity_calculation_position
+    assert source.count("select_for_update()") == 1

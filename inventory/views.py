@@ -59,12 +59,9 @@ class StockAdjustmentView(APIView):
         quantity_delta = input_serializer.validated_data["quantity_delta"]
         reason = input_serializer.validated_data["reason"]
 
-        # This keeps the quantity update and its history record atomic. It does
-        # not prevent lost updates between concurrent requests; concurrency
-        # control is intentionally deferred to the next round.
         with transaction.atomic():
             try:
-                inventory = Inventory.objects.get(product=product)
+                inventory = Inventory.objects.select_for_update().get(product=product)
             except Inventory.DoesNotExist:
                 if quantity_delta < 0:
                     raise serializers.ValidationError(

@@ -24,6 +24,9 @@ DJANGO_SETTINGS_MODULE = "config.test_settings"
 addopts = "-ra --strict-markers"
 python_files = ["test_*.py"]
 testpaths = ["tests"]
+markers = [
+    "integration: requires a real PostgreSQL database",
+]
 
 [tool.ruff]
 line-length = 88
