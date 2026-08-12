@@ -187,7 +187,7 @@ def test_product_with_inventory_history_cannot_be_deleted(
 
     assert response.status_code == status.HTTP_409_CONFLICT
     assert response.json() == {
-        "detail": "Product cannot be deleted while it has inventory."
+        "detail": "Product cannot be deleted while it has inventory or order history."
     }
     assert Product.objects.filter(id=inventory_product.id).exists()
     assert Inventory.objects.filter(id=inventory.id).exists()

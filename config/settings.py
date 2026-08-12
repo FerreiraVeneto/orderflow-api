@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "core",
     "catalog.apps.CatalogConfig",
     "inventory.apps.InventoryConfig",
+    "orders.apps.OrdersConfig",
 ]
 
 MIDDLEWARE = [

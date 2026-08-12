@@ -65,7 +65,12 @@ class ProductViewSet(viewsets.ModelViewSet):
             self.perform_destroy(product)
         except ProtectedError:
             return Response(
-                {"detail": "Product cannot be deleted while it has inventory."},
+                {
+                    "detail": (
+                        "Product cannot be deleted while it has inventory "
+                        "or order history."
+                    )
+                },
                 status=status.HTTP_409_CONFLICT,
             )
 
