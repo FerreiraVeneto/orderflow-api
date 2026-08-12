@@ -6,14 +6,14 @@ from rest_framework.response import Response
 
 
 @extend_schema(
+    summary="Check API availability",
     responses={
         status.HTTP_200_OK: inline_serializer(
             name="HealthResponse",
             fields={"status": serializers.CharField()},
         )
-    }
+    },
 )
 @api_view(["GET"])
 def health_check(request: Request) -> Response:
-    """Report that the API process is available."""
     return Response({"status": "ok"}, status=status.HTTP_200_OK)

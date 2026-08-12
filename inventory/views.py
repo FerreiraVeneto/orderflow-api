@@ -17,17 +17,19 @@ from inventory.serializers import (
 
 class ProductInventoryView(APIView):
     @extend_schema(
+        summary="Get product inventory",
+        tags=["inventory"],
         responses={
             status.HTTP_200_OK: InventorySerializer,
             status.HTTP_404_NOT_FOUND: inline_serializer(
                 name="InventoryNotFound",
                 fields={"detail": serializers.CharField()},
             ),
-        }
+        },
     )
     def get(self, request: Request, product_id: int) -> Response:
         inventory = get_object_or_404(
-            Inventory.objects.select_related("product"),
+            Inventory,
             product_id=product_id,
         )
         return Response(InventorySerializer(inventory).data)
@@ -35,6 +37,8 @@ class ProductInventoryView(APIView):
 
 class StockAdjustmentView(APIView):
     @extend_schema(
+        summary="Adjust inventory",
+        tags=["inventory"],
         request=StockAdjustmentInputSerializer,
         responses={
             status.HTTP_200_OK: InventoryAdjustmentResponseSerializer,

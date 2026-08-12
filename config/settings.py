@@ -12,7 +12,6 @@ load_dotenv(BASE_DIR / ".env")
 
 
 def get_required_env(name: str) -> str:
-    """Return a required environment variable with a clear configuration error."""
     value = os.getenv(name)
     if not value:
         message = f"The environment variable {name} is required."
@@ -116,7 +115,7 @@ REST_FRAMEWORK = {
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "OrderFlow API",
-    "DESCRIPTION": "API for catalog, inventory, order, and payment management.",
+    "DESCRIPTION": "Catalog, inventory, and transactional order management API.",
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }

@@ -20,15 +20,15 @@ pytestmark = [
 ]
 
 RequestSpec = tuple[str, dict[str, object]]
-ResponseData = tuple[int, dict[str, object]]
+ApiResponse = tuple[int, dict[str, object]]
 
 
-def post_concurrently(requests: Iterable[RequestSpec]) -> list[ResponseData]:
+def post_concurrently(requests: Iterable[RequestSpec]) -> list[ApiResponse]:
     request_list = list(requests)
     start = Barrier(len(request_list) + 1)
     backend_pids: list[int] = []
 
-    def send(request_spec: RequestSpec) -> ResponseData:
+    def send(request_spec: RequestSpec) -> ApiResponse:
         url, payload = request_spec
         connection.close()
         try:
@@ -230,7 +230,7 @@ def test_order_and_inventory_adjustment_share_inventory_lock(
     )
     worker_pids: list[int] = []
 
-    def send(request_spec: RequestSpec) -> ResponseData:
+    def send(request_spec: RequestSpec) -> ApiResponse:
         connection.close()
         try:
             with connection.cursor() as cursor:
@@ -315,7 +315,7 @@ def test_concurrent_first_adjustments_rely_on_one_to_one_constraint(
         create_barrier.wait(timeout=5)
         return original_create(**kwargs)
 
-    def send_adjustment() -> ResponseData:
+    def send_adjustment() -> ApiResponse:
         connection.close()
         try:
             with connection.cursor() as cursor:
@@ -330,7 +330,7 @@ def test_concurrent_first_adjustments_rely_on_one_to_one_constraint(
         finally:
             connection.close()
 
-    successes: list[ResponseData] = []
+    successes: list[ApiResponse] = []
     integrity_errors = 0
     with (
         patch(

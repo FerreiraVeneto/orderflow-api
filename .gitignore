@@ -11,6 +11,10 @@ dist/
 .env.*
 !.env.example
 .uv-cache/
+*.sqlite3
+*.db
+*.dump
+postgres_data/
 
 # Tests and quality tools
 .coverage

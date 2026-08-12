@@ -9,7 +9,9 @@ def test_openapi_schema_can_be_generated(api_client: APIClient) -> None:
     )
 
     assert response.status_code == status.HTTP_200_OK
-    paths = response.json()["paths"]
+    schema = response.json()
+    assert schema["info"]["title"] == "OrderFlow API"
+    paths = schema["paths"]
     assert "/api/health/" in paths
     assert "/api/categories/" in paths
     assert "/api/categories/{id}/" in paths

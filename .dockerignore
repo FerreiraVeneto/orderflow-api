@@ -1,10 +1,13 @@
 .git/
+.github/
 .gitignore
+tests/
+.env
+.env.*
 .venv/
 .uv-cache/
 **/__pycache__/
 **/*.py[cod]
-.env
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
@@ -21,3 +24,7 @@ htmlcov/
 *~
 .DS_Store
 Thumbs.db
+*.sqlite3
+*.db
+*.dump
+postgres_data/

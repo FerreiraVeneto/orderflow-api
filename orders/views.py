@@ -21,12 +21,16 @@ class OrderConflict(APIException):
 
 
 class OrderListCreateView(APIView):
-    @extend_schema(responses={status.HTTP_200_OK: OrderSerializer(many=True)})
+    @extend_schema(
+        summary="List orders",
+        responses={status.HTTP_200_OK: OrderSerializer(many=True)},
+    )
     def get(self, request: Request) -> Response:
         orders = Order.objects.prefetch_related("items").all()
         return Response(OrderSerializer(orders, many=True).data)
 
     @extend_schema(
+        summary="Create order",
         request=OrderCreateSerializer,
         responses={
             status.HTTP_201_CREATED: OrderSerializer,
@@ -68,6 +72,8 @@ class OrderListCreateView(APIView):
                     {"items": [f"Product {inactive_product_ids[0]} is inactive."]}
                 )
 
+            # Lock every inventory in a stable order before the first write to
+            # reduce deadlock risk between multi-product orders.
             locked_inventories = list(
                 Inventory.objects.select_for_update()
                 .filter(product_id__in=product_ids)
@@ -134,13 +140,14 @@ class OrderListCreateView(APIView):
 
 class OrderDetailView(APIView):
     @extend_schema(
+        summary="Get order",
         responses={
             status.HTTP_200_OK: OrderSerializer,
             status.HTTP_404_NOT_FOUND: inline_serializer(
                 name="OrderNotFound",
                 fields={"detail": serializers.CharField()},
             ),
-        }
+        },
     )
     def get(self, request: Request, order_id: int) -> Response:
         order = get_object_or_404(

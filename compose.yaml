@@ -9,11 +9,21 @@ services:
       POSTGRES_PORT: 5432
     ports:
       - "8000:8000"
-    volumes:
-      - .:/app
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request;
+          urllib.request.urlopen('http://localhost:8000/api/health/', timeout=2)
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
 
   db:
     image: postgres:18-alpine
